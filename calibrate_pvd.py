@@ -96,7 +96,7 @@ def fit(model, data, r_max=None):
 
 
 def metrics(res):
-    return {"rmse_pct": float(np.sqrt(np.mean(res**2)) * 100), "mape_pct": float(np.mean(np.abs(res)) * 100),
+    return {"rmse_pct": float(np.sqrt(np.mean(res**2)) * 100), "mae_over_mean_pct": float(np.mean(np.abs(res)) * 100),
             "max_abs_pct": float(np.max(np.abs(res)) * 100), "n": int(res.size)}
 
 
@@ -214,7 +214,7 @@ def main(do_plot=True):
         results[model] = {"p": p, "fitted": list(fitted), "fit": metrics(res), "cv_rmse_pct": cv,
                           "eta_model_pct": {f"{a:g}": eta_model(a, p) for a in data}}
         f = results[model]["fit"]
-        print(f"{model:8} {p['lam']:9.3g} {p['gamma']:8.3g} {f['rmse_pct']:7.2f} {f['mape_pct']:7.2f} {f['max_abs_pct']:6.2f} "
+        print(f"{model:8} {p['lam']:9.3g} {p['gamma']:8.3g} {f['rmse_pct']:7.2f} {f['mae_over_mean_pct']:7.2f} {f['max_abs_pct']:6.2f} "
               f"{eta_model(2.5, p):7.2f} {eta_model(3.0, p):7.2f}   {' / '.join(f'{v:.2f}' for v in cv.values())}")
 
     # 채택: 산란 성분 추가, λ 는 논문 값 유지 (아래 단면에서 보듯 λ 는 이 데이터로 정해지지 않음)
