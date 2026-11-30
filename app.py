@@ -15,6 +15,7 @@
 - 시작 화면 카드 · 그림: 이 파일 (HTML은 한 줄로 합쳐서 st.markdown에 넣음 — 줄바꿈 · 들여쓰기가 있으면
   Markdown이 코드 블록으로 바꿔 버릴 수 있어서)
 """
+import inspect
 import runpy
 from pathlib import Path
 
@@ -128,14 +129,23 @@ LANDING_CSS = """
 .pl-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 500; letter-spacing: 0.12em; color: #0D7F74; }
 .pl-h1 { font-size: 40px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; color: #14181F; margin: 14px 0; }
 .pl-sub { font-size: 16.5px; line-height: 1.7; color: #4C5563; max-width: 760px; margin-bottom: 2.4rem; }
-.pc-art { height: 140px; border-radius: 12px; background: #EEF4F3; display: flex; align-items: center; justify-content: center;
-  overflow: hidden; margin-bottom: 18px; }
+/* 공정 카드 (A안): 그림 · 공정 이름 크게 · 테두리 버튼 */
+.pc-art { height: 150px; border-radius: 12px; background: #F3F6F7; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; margin-bottom: 16px; transition: background 0.15s; }
 .pc-art svg { max-width: 92%; height: auto; }
-.pc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.pc-badge { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #0B6A61; background: #E3F1EF;
-  padding: 3px 9px; border-radius: 6px; }
-.pc-en { font-size: 13px; color: #5B6470; }
-.pc-title { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: #14181F; margin-bottom: 4px; }
+.pc-name { padding: 0 4px; font-size: 26px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; color: #14181F; }
+.pc-sub { padding: 0 4px; font-size: 14.5px; color: #5B6470; }
+.stApp .stButton button { min-height: 44px; background: #FFFFFF; border: 1px solid #D5DBE0; color: #14181F;
+  transition: background 0.15s, border-color 0.15s, color 0.15s; }
+/* 마우스를 올리면: 버튼 청록으로 채움 · 그림 배경 살짝 청록 · 카드 테두리 청록 */
+.stApp .stButton button:hover,
+.stApp [class*="st-key-pcard_"]:hover .stButton button { background: #0D7F74; border-color: #0D7F74; color: #FFFFFF; }
+.stApp .stButton button:hover p,
+.stApp [class*="st-key-pcard_"]:hover .stButton button p { color: #FFFFFF; }
+.stApp [class*="st-key-pcard_"]:hover .pc-art { background: #E6F2F0; }
+.stApp [class*="st-key-pcard_"]:hover,
+.stApp [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [class*="st-key-pcard_"]:hover),
+.stApp [data-testid="stVerticalBlockBorderWrapper"]:has(> [class*="st-key-pcard_"]:hover) { border-color: #0D7F74; }
 .pl-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #5B6470;
   margin-top: 2.4rem; padding-top: 20px; border-top: 1px solid #E2E6EA; }
 .stApp .pl-foot code { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; background: #F5F7F8; border: 1px solid #E2E6EA;
@@ -161,21 +171,26 @@ st.markdown(one_line(f"""
 """), unsafe_allow_html=True)
 
 # 공정 카드
+# key를 주면 카드에 'st-key-pcard_ald' 같은 CSS 이름이 붙어서, 카드에 마우스를 올렸을 때 효과를 줄 수 있음
+# (container의 key는 Streamlit 1.39부터 — 옛 버전이면 key 없이 그림. 그때는 버튼에 올렸을 때만 효과)
+CARD_KEY_OK = "key" in inspect.signature(st.container).parameters
+
 cols = st.columns(len(CARDS), gap="medium")
 for col, card in zip(cols, CARDS):
     with col:
-        with st.container(border=True):
+        box = st.container(border=True, key=f"pcard_{card['key']}") if CARD_KEY_OK else st.container(border=True)
+        with box:
             st.markdown(one_line(f"""
 <div class="pc-art">{card['art']}</div>
-<div class="pc-head"><span class="pc-badge">{card['name']}</span><span class="pc-en">{card['en']}</span></div>
-<div class="pc-title" role="heading" aria-level="2">{card['ko']}</div>
+<div class="pc-name" role="heading" aria-level="2">{card['name']}</div>
+<div class="pc-sub">{card['ko']} · {card['en']}</div>
 """), unsafe_allow_html=True)
             st.button(
-                f"{card['name']} 시뮬레이터 열기  →",
+                "시뮬레이터 열기  →",
                 key=f"open_{card['key']}",
+                help=f"{card['name']} 시뮬레이터 열기",
                 on_click=go,
                 args=(card["key"],),
-                type="primary",
                 use_container_width=True,
             )
 
