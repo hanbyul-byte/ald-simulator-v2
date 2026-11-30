@@ -112,7 +112,7 @@ LOGO = """
 CARDS = [
     dict(key="ald", name="ALD", en="Atomic Layer Deposition", ko="원자층 증착", art=ART_ALD),
     dict(key="cvd", name="CVD", en="Chemical Vapor Deposition", ko="화학 기상 증착", art=ART_CVD),
-    dict(key="pvd", name="PVD", en="Physical Vapor Deposition", ko="물리 기상 증착 (스퍼터링)", art=ART_PVD),
+    dict(key="pvd", name="PVD", en="Physical Vapor Deposition", ko="물리 기상 증착", art=ART_PVD),
 ]
 
 LANDING_CSS = """
@@ -134,7 +134,7 @@ LANDING_CSS = """
   overflow: hidden; margin-bottom: 16px; transition: background 0.15s; }
 .pc-art svg { max-width: 92%; height: auto; }
 .pc-name { padding: 0 4px; font-size: 26px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; color: #14181F; }
-.pc-sub { padding: 0 4px; font-size: 14.5px; color: #5B6470; }
+.pc-sub { padding: 0 4px; font-size: 14.5px; color: #5B6470; margin-bottom: 1.4rem; }  /* 버튼과 한 줄 띄움 */
 .stApp .stButton button { min-height: 44px; background: #FFFFFF; border: 1px solid #D5DBE0; color: #14181F;
   transition: background 0.15s, border-color 0.15s, color 0.15s; }
 /* 마우스를 올리면: 버튼 청록으로 채움 · 그림 배경 살짝 청록 · 카드 테두리 청록 */
