@@ -34,6 +34,8 @@ REF = "#868d98"
 THK_RAMP = ["#d7191c", "#ff8c00", "#ffff00", "#22c55e", "#00e5ff", "#1e40ff", "#0000c8"]
 COLORSCALE = [[i / (len(THK_RAMP) - 1), c] for i, c in enumerate(THK_RAMP)]
 N_DIAM = 18   # 두께 평가 점 수: 웨이퍼 직경 방향 −R_w ~ +R_w 등간격 (PVD 페이지와 같은 방식)
+# 두께 맵의 서셉터 회전 표시: 웨이퍼 바깥에 그리는 호 두 개의 시작·끝 각도 [도], 반시계 방향
+ROT_ARCS = ((15, 60), (195, 240))
 
 # ---------------------------------------------------------------------------
 # 상수 정의
@@ -350,6 +352,29 @@ def wafer_figure():
     ))
     fig.add_shape(type="circle", x0=M.WC[0] - M.WR, y0=M.WC[1] - M.WR, x1=M.WC[0] + M.WR, y1=M.WC[1] + M.WR,
                   line=dict(color="#4a525e", width=1.5))
+
+    # Gas inlet + 흐름 방향 (ALD 화면과 같은 기하: Inlet = 원점, 웨이퍼 중심 = (0, 7.5 cm))
+    fig.add_shape(type="rect", x0=-0.6, y0=0.3, x1=0.6, y1=-0.15, fillcolor="#141820", line_width=0)
+    fig.add_annotation(x=0, y=2.6, ax=0, ay=0.45, xref="x", yref="y", axref="x", ayref="y",
+                       showarrow=True, arrowhead=2, arrowwidth=2.5, arrowcolor=REF, text="")
+    fig.add_annotation(x=0.85, y=0.08, text="<b>Gas inlet</b>", showarrow=False, xanchor="left")
+    fig.add_annotation(x=0.35, y=1.5, text="흐름 방향", showarrow=False, xanchor="left",
+                       font=dict(color=REF, size=11))
+
+    # 서셉터 회전: 웨이퍼 바깥에 호 두 개 + 화살촉.
+    # 기체는 Inlet 쪽에서 오지만 웨이퍼가 돌아서 흐름 방향 차이가 평균됨 → 두께는 반경에만 의존 (동심원)
+    rr = M.WR + 0.3
+    for a0, a1 in ROT_ARCS:
+        th = np.radians(np.linspace(a0, a1, 40))
+        arc_x, arc_y = M.WC[0] + rr * np.cos(th), M.WC[1] + rr * np.sin(th)
+        fig.add_trace(go.Scatter(x=arc_x, y=arc_y, mode="lines", line=dict(color=S2, width=2),
+                                 hoverinfo="skip", showlegend=False))
+        fig.add_annotation(x=arc_x[-1], y=arc_y[-1], ax=arc_x[-4], ay=arc_y[-4],
+                           xref="x", yref="y", axref="x", ayref="y",
+                           showarrow=True, arrowhead=2, arrowsize=1.2, arrowwidth=2, arrowcolor=S2, text="")
+    fig.add_annotation(x=3.3, y=12.7, text="서셉터 회전", showarrow=False, xanchor="left",
+                       font=dict(color=S2, size=11))
+
     fig.add_trace(go.Scatter(
         x=pts_xy[:, 0], y=pts_xy[:, 1], mode="markers",
         marker=dict(size=7, color="white", line=dict(color="#141820", width=1.2)),
@@ -363,7 +388,8 @@ def wafer_figure():
                            font=dict(family="ui-monospace, Menlo, monospace", size=11, color="#141820"),
                            bgcolor="rgba(255,255,255,0.9)", borderpad=2)
     fig.update_xaxes(range=[-5.4, 5.4], visible=False)
-    fig.update_yaxes(range=[M.WC[1] - 5.4, M.WC[1] + 5.4], visible=False, scaleanchor="x", scaleratio=1)
+    # 아래쪽 Gas inlet(y = 0)까지 보이도록 ALD 화면과 같은 범위
+    fig.update_yaxes(range=[-0.9, 13.0], visible=False, scaleanchor="x", scaleratio=1)
     fig.update_layout(height=600, margin=dict(l=10, r=10, t=10, b=10),
                       plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
     return fig
@@ -426,7 +452,10 @@ with left:
         h1.markdown(f"##### 두께 맵 · 직경 {N_DIAM}점")
         getattr(h2, regime_kind)(regime_txt)
         wafer_chart(wafer_figure())
-        st.caption(f"두께 [nm] · 컬러 범위 {sig(max(c_lo, 0))} ~ {sig(c_hi)} nm · 🔍 {ZOOM_HINT}")
+        st.caption(f"두께 [nm] · 컬러 범위 {sig(max(c_lo, 0))} ~ {sig(c_hi)} nm · "
+                   "기체는 Gas inlet 쪽에서 흐르지만 서셉터가 회전해서 흐름 방향 차이가 평균되므로 "
+                   "두께는 반경에만 의존 (흐름 방향 효과는 중심 두께에 반영) · "
+                   f"🔍 {ZOOM_HINT}")
         with st.expander(f"직경 {N_DIAM}점 값 표"):
             st.dataframe({
                 "Point": list(range(1, N_DIAM + 1)), "위치 x [cm]": np.round(pts_pos, 3),

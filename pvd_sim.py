@@ -20,8 +20,11 @@ from wafer_zoom import HINT as ZOOM_HINT, wafer_chart
 
 ACCENT = "#0d7f74"
 REF = "#868d98"
+TARGET_COLOR = "#eb6834"   # 두께 맵 위 타깃 가장자리 점선
 THK_RAMP = ["#d7191c", "#ff8c00", "#ffff00", "#22c55e", "#00e5ff", "#1e40ff", "#0000c8"]
 COLORSCALE = [[i / (len(THK_RAMP) - 1), c] for i, c in enumerate(THK_RAMP)]
+# 두께 맵 범위는 타깃이 커도 웨이퍼 반경의 최대 이 배수까지만 넓힘 (넓히면 웨이퍼·18점 값이 작아져 안 읽힘)
+TARGET_VIEW_MAX = 1.4
 
 WAFERS = {"2-inch (R = 2.54 cm)": 2.54, "4-inch (R = 5.08 cm)": 5.08, "6-inch (R = 7.62 cm)": 7.62}
 D0 = P.DEFAULT_PARAMS
@@ -177,6 +180,15 @@ else:
     c_lo = float(ss.pvd_cmin)
     c_hi = float(ss.pvd_cmax) if ss.pvd_cmax > ss.pvd_cmin else c_lo + 1.0
 
+# 두께 맵에 보이는 범위: 웨이퍼와 타깃 중 큰 쪽 (단, 웨이퍼 반경의 TARGET_VIEW_MAX배까지)
+map_lim = max(Rw, min(a, TARGET_VIEW_MAX * Rw)) * 1.08
+if a <= map_lim:
+    target_note = "타깃 전체가 보임"
+elif a / np.sqrt(2) <= map_lim:
+    target_note = "타깃이 화면보다 커서 점선은 모서리에만 보임"
+else:
+    target_note = "타깃이 화면보다 훨씬 커서 점선이 안 보임 (웨이퍼 전체가 타깃 아래)"
+
 
 # ---------------------------------------------------------------------------
 # 그림
@@ -196,6 +208,21 @@ def wafer_figure():
                       "두께 <b>%{z:.2f}</b> nm · 상대 두께 <b>%{customdata[1]:.4f}</b><extra></extra>",
     ))
     fig.add_shape(type="circle", x0=-Rw, y0=-Rw, x1=Rw, y1=Rw, line=dict(color="#4a525e", width=1.5))
+
+    # 타깃: 웨이퍼 위 H cm에 같은 축으로 놓인 원판 → 위에서 본 가장자리(반경 a)를 점선 원으로 표시
+    # (선 트레이스라 화면 밖으로 나가는 부분은 잘림)
+    th = np.linspace(0, 2 * np.pi, 361)
+    fig.add_trace(go.Scatter(
+        x=a * np.cos(th), y=a * np.sin(th), mode="lines",
+        line=dict(color=TARGET_COLOR, width=2, dash="dash"), showlegend=False,
+        hovertemplate=f"타깃 가장자리 · 반경 a = {a:g} cm · 웨이퍼 위 H = {H:g} cm<extra></extra>"))
+    lab = a / np.sqrt(2)                     # 오른쪽 위 45° 지점에 이름표
+    if lab <= map_lim * 0.98:
+        fig.add_annotation(x=lab, y=lab, text=f"타깃 가장자리 (위 {H:g} cm)", showarrow=False,
+                           xanchor="right", yanchor="bottom", xshift=-4, yshift=4,
+                           font=dict(color=TARGET_COLOR, size=11),
+                           bgcolor="rgba(255,255,255,0.85)", borderpad=2)
+
     fig.add_trace(go.Scatter(
         x=pos, y=np.zeros_like(pos), mode="markers",
         marker=dict(size=7, color="white", line=dict(color="#141820", width=1.2)),
@@ -209,9 +236,8 @@ def wafer_figure():
         fig.add_annotation(x=px, y=0, text=fmt.format(v), showarrow=False, yshift=18 if i % 2 == 0 else -18,
                            font=dict(family="ui-monospace, Menlo, monospace", size=11, color="#141820"),
                            bgcolor="rgba(255,255,255,0.9)", borderpad=2)
-    lim = Rw * 1.08
-    fig.update_xaxes(range=[-lim, lim], visible=False)
-    fig.update_yaxes(range=[-lim, lim], visible=False, scaleanchor="x", scaleratio=1)
+    fig.update_xaxes(range=[-map_lim, map_lim], visible=False)
+    fig.update_yaxes(range=[-map_lim, map_lim], visible=False, scaleanchor="x", scaleratio=1)
     fig.update_layout(height=560, margin=dict(l=10, r=10, t=10, b=10),
                       plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
     return fig
@@ -262,7 +288,9 @@ with left:
         st.markdown("##### 두께 맵 · 직경 18점")
         wafer_chart(wafer_figure())
         st.caption(f"두께 [nm] · 컬러 범위 {sig(max(c_lo, 0))} ~ {sig(c_hi)} nm · "
-                   f"축대칭 이론 환산맵 (실제 2D 측정 웨이퍼맵이 아님) · 🔍 {ZOOM_HINT}")
+                   f"축대칭 이론 환산맵 (실제 2D 측정 웨이퍼맵이 아님) · "
+                   f"주황 점선 = 타깃 가장자리 (반경 a = {a:g} cm, 웨이퍼 위 H = {H:g} cm에 같은 축으로 놓임, "
+                   f"{target_note}) · 🔍 {ZOOM_HINT}")
         with st.expander("직경 18점 값 표"):
             st.dataframe({
                 "Point": list(range(1, len(pos) + 1)),
