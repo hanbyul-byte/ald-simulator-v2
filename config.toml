@@ -1,0 +1,12 @@
+# 앱 전체 테마 (시작 화면 · ALD · CVD · PVD 공통)
+[theme]
+base = "light"
+primaryColor = "#0D7F74"              # 버튼 · 슬라이더 · 체크박스 (그래프 ACCENT와 같은 청록)
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6F7"  # 사이드바 · 입력칸 배경
+textColor = "#14181F"
+font = "sans serif"                   # 실제 글꼴(IBM Plex Sans KR)은 ui.py에서 불러옴
+
+# 아래 두 개는 Streamlit 1.44 이상에서 적용 (그보다 옛 버전은 경고만 남기고 무시)
+borderColor = "#E2E6EA"
+baseRadius = "10px"
