@@ -109,16 +109,9 @@ LOGO = """
 """
 
 CARDS = [
-    dict(key="ald", name="ALD", en="Atomic Layer Deposition", ko="원자층 증착", art=ART_ALD,
-         desc="TDMA-Hf 전구체 · Cross-flow 반응기에서 HfOx 두께 9-point 맵을 계산합니다. "
-              "목표 사양으로 공정 조건을 거꾸로 찾는 역설계도 있어요.",
-         feat="포화 곡선 · 온도 창 · 역설계"),
-    dict(key="cvd", name="CVD", en="Chemical Vapor Deposition", ko="화학 기상 증착", art=ART_CVD,
-         desc="회전 서셉터 위 웨이퍼의 중심 두께를 물리 모델로, 반경 분포를 논문 보정 프로파일로 계산합니다.",
-         feat="아레니우스 플롯 · 반경 프로파일"),
-    dict(key="pvd", name="PVD", en="Physical Vapor Deposition", ko="물리 기상 증착 (스퍼터링)", art=ART_PVD,
-         desc="평면 원형 타깃 마그네트론 스퍼터링에서 웨이퍼 중심 대비 상대 두께 분포와 불균일도를 계산합니다.",
-         feat="반경 프로파일 · 타깃 반경별 불균일도"),
+    dict(key="ald", name="ALD", en="Atomic Layer Deposition", ko="원자층 증착", art=ART_ALD),
+    dict(key="cvd", name="CVD", en="Chemical Vapor Deposition", ko="화학 기상 증착", art=ART_CVD),
+    dict(key="pvd", name="PVD", en="Physical Vapor Deposition", ko="물리 기상 증착 (스퍼터링)", art=ART_PVD),
 ]
 
 LANDING_CSS = """
@@ -142,10 +135,7 @@ LANDING_CSS = """
 .pc-badge { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #0B6A61; background: #E3F1EF;
   padding: 3px 9px; border-radius: 6px; }
 .pc-en { font-size: 13px; color: #5B6470; }
-.pc-title { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: #14181F; margin-bottom: 8px; }
-.pc-desc { font-size: 14.5px; line-height: 1.65; color: #4C5563; min-height: 4.95em; }
-.pc-feat { display: flex; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #EDF0F2; font-size: 13.5px; color: #14181F; }
-.pc-feat .k { flex: 0 0 34px; color: #6B7480; font-size: 12.5px; }
+.pc-title { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: #14181F; margin-bottom: 4px; }
 .pl-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #5B6470;
   margin-top: 2.4rem; padding-top: 20px; border-top: 1px solid #E2E6EA; }
 .stApp .pl-foot code { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; background: #F5F7F8; border: 1px solid #E2E6EA;
@@ -179,8 +169,6 @@ for col, card in zip(cols, CARDS):
 <div class="pc-art">{card['art']}</div>
 <div class="pc-head"><span class="pc-badge">{card['name']}</span><span class="pc-en">{card['en']}</span></div>
 <div class="pc-title" role="heading" aria-level="2">{card['ko']}</div>
-<div class="pc-desc">{card['desc']}</div>
-<div class="pc-feat"><span class="k">기능</span><span>{card['feat']}</span></div>
 """), unsafe_allow_html=True)
             st.button(
                 f"{card['name']} 시뮬레이터 열기  →",
